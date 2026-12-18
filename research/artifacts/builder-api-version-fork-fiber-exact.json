@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Consensus.BuilderApi.Encoding"
+  ],
+  "source": "namespace Contribution\n\nopen EthLib.Base EthLib.Consensus EthLib.Consensus.BuilderApi\n\n/-- Exact Builder API version frontier over EthLib@7e6e4b91.\nThe Builder API names a consensus version for a fork exactly from\nBellatrix up to but not including Hegota: before Bellatrix it names\nnone even though the Beacon API has phase0 and altair versions, and\nfrom Hegota on it names none again. Each named version is taken\nexactly on its fork interval, with execution-only and blob-schedule\nforks keeping the version in force, so Paris is bellatrix and the\nBPO forks are fulu. A version is a Builder API version exactly when\nit is at or after Bellatrix. -/\ntheorem result :\n    (∀ fork : Fork, builderVersion? fork = none ↔\n      fork < .bellatrix ∨ .hegota ≤ fork) ∧\n    (∀ (fork : Fork) (version : ConsensusVersion),\n      builderVersion? fork = some version ↔\n        (version = .bellatrix ∧ .bellatrix ≤ fork ∧ fork < .shapella) ∨\n        (version = .capella ∧ .shapella ≤ fork ∧ fork < .dencun) ∨\n        (version = .deneb ∧ .dencun ≤ fork ∧ fork < .pectra) ∨\n        (version = .electra ∧ .pectra ≤ fork ∧ fork < .fusaka) ∨\n        (version = .fulu ∧ .fusaka ≤ fork ∧ fork < .glamsterdam) ∨\n        (version = .gloas ∧ .glamsterdam ≤ fork ∧ fork < .hegota)) ∧\n    (∀ version : ConsensusVersion, isBuilderVersion version ↔\n      .bellatrix ≤ version) := by\n  refine ⟨fun fork => by cases fork <;> decide,\n    fun fork version => by cases fork <;> cases version <;> decide,\n    fun version => by cases version <;> decide⟩\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

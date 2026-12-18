@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Builder API version exact: builderVersion? none iff before Bellatrix or from Hegota, each version on its exact fork interval (formal)",
+  "claim": "Over pinned ethereum/EthLib@7e6e4b91, Contribution.result gives the exact Builder API version frontier. (1) builderVersion? fork = none iff fork < bellatrix or hegota <= fork: the Builder API names no version before Bellatrix, even though the Beacon API has phase0 and altair versions, and none again from Hegota on. (2) builderVersion? fork = some version iff version is one of bellatrix, capella, deneb, electra, fulu, gloas and fork lies in that version's exact interval [bellatrix,shapella), [shapella,dencun), [dencun,pectra), [pectra,fusaka), [fusaka,glamsterdam), [glamsterdam,hegota) respectively, so execution-only Paris keeps bellatrix and the BPO blob-schedule forks keep fulu. (3) isBuilderVersion version = true iff bellatrix <= version. No self-owned definitions occur in the statement; every symbol is a pinned EthLib declaration. Axioms: propext only; dependencies [].",
+  "novelty": "Checked 2026-12-18 three ways: (i) local novelty_index.db - builderVersion, isBuilderVersion, builderVersions and ConsensusVersion have zero hits; (ii) credited ledger slug list - no builder-version slug; (iii) GitHub PR search in MuncleUscles/pq-evm-blueprints - builderVersion 0 hits, and ethereum/EthLib open PRs builderVersion 0 hits. Closest prior work: closed PR #1451 classifies the Builder API version-header status (which header names pass), not which fork gets which version; open PR #2266 classifies the consensus-version export entries (consensusVersionOf, none before phase0 and at Hegota/PQ) and states it is disjoint from consensusVersion? internals; it has no Bellatrix floor and no Builder API fiber intervals. The new step is the exact fork-to-version fiber classification of the pinned BuilderApi.builderVersion? with its none region and the isBuilderVersion iff.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/builder-specs/blob/4dc458ecd9febd1ec5b8e2f45a325aac1d493a8e/builder-oapi.yaml",
+      "relationship": "Builder API schema restricting consensus versions to bellatrix through gloas."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/BuilderApi/Encoding.lean",
+      "relationship": "Defines builderVersion?, builderVersions and isBuilderVersion used unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1451",
+      "relationship": "Closed: Builder API version-header status classification. Classifies header names, not the fork-to-version fibers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2266",
+      "relationship": "Open: consensus-version export classification without the Builder API Bellatrix floor or fiber intervals."
+    }
+  ],
+  "research_direction": "IV-H EthLib CL: exact Builder API version frontier, fork-to-version fiber classification.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/builder-specs/blob/4dc458ecd9febd1ec5b8e2f45a325aac1d493a8e/builder-oapi.yaml",
+        "title": "Builder API OpenAPI schema: consensus versions bellatrix to gloas",
+        "authors": [
+          "ethereum/builder-specs"
+        ],
+        "relationship": "Schema restricting Builder API consensus versions to bellatrix through gloas.",
+        "priority_evidence": "Pinned commit referenced in the URL."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/BuilderApi/Encoding.lean",
+        "title": "EthLib BuilderApi Encoding: builderVersion?, builderVersions, isBuilderVersion",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Defines the pinned declarations used unchanged.",
+        "priority_evidence": "Pinned commit referenced in the URL."
+      }
+    ],
+    "discovery_basis": "Three-way search 2026-12-18: local novelty index, credited ledger, GitHub PR search (blueprints and ethereum/EthLib open)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/builder-api-version-fork-fiber-exact.json",
+    "reproduce": "Run pnp check research/submissions/builder-api-version-fork-fiber-exact.json on the pinned verifier. Locally: lake env lean --trust=0 on the artifact source with import EthLib.Consensus.BuilderApi.Encoding exits 0; axioms propext only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94dB2628107d998df76B61DF3fB10b2a41B7ca35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote all Lean in the artifact: the none-region iff, the six exact fork-interval fibers, and the isBuilderVersion iff. Work done by an AI coding agent operated by the account holder, over pinned EthLib definitions used unchanged."
+  },
+  "limitations": "Version naming only: this classifies builderVersion? and isBuilderVersion; it does not classify version-header status, bid or blinded-block body encodings, or any endpoint response. Fork order and version names are exactly those of the pinned EthLib Fork and ConsensusVersion types."
+}
