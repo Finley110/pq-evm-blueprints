@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "MODEXP vs MULMOD exact frontier: Fusaka never beats mulmod-only square-and-multiply at 32B, equality iff all-ones exponent; Berlin trichotomy b+p=26 (formal)",
+  "claim": "Over pinned ethereum/EthLib@7e6e4b91, Contribution.result gives the exact price frontier between the MODEXP precompile and binary square-and-multiply counted by its MULMOD opcodes alone, for operands of at most 32 bytes (one EVM word, the EIP-7883 flat-complexity region) and a 32-byte exponent head. Write b for the index of the highest set bit of the exponent and p for its number of set bits (1 <= p <= b+1); square-and-multiply uses exactly b+p-1 MULMOD opcodes (b squarings, p-1 multiplications) at OPCODE_MULMOD = 8 gas each, loop overhead excluded, so this is a lower bound on any EVM implementation of the same algorithm. (1) Fusaka (EIP-7883): complexity is flat 16 up to 32 operand bytes and 2*ceil(max/8)^2 >= 50 above; iterations at a 32-byte head equal max (Nat.log2 e) 1; gasCost equals max 500 (16 * max (Nat.log2 e) 1), the 500 floor binding iff Nat.log2 e <= 31. (2) Fusaka frontier: 8*(b+p-1) <= max 500 (16 * max b 1) always, so the precompile never beats the MULMOD-only price; equality holds iff 32 <= b and p = b+1 (all-ones exponent of at least 33 bits); for 32 <= b the exact gap is 8*(b+1-p), and for b <= 31 the 500 floor leaves a gap of at least 4 (the dearest sub-floor MULMOD-only price is 496). (3) Berlin to before Fusaka (EIP-2565): the 32-byte gasCost equals max 200 (16 * max (Nat.log2 e) 1 / 3), and the comparison is an exact trichotomy in b+p: precompile strictly cheaper than MULMOD-only iff 27 <= b+p and equal iff b+p = 26 (hence strictly dearer iff b+p <= 25). Axioms: propext, Classical.choice, Quot.sound; dependencies [].",
+  "novelty": "Checked 2026-12-16 three ways: (i) the credited ledger research-slug list for pq-evm-blueprints (562 slugs; the only modexp slug is precompile-dispatch-modexp and there is no mulmod slug); (ii) the bricks index (ethpq.org/bricks.json generated 2026-12-15T19:10:44Z, 2763 bricks; MULMOD occurs only in a KoalaBear addition-chain brick and an EVM wordOp classification brick, and there is no MODEXP-versus-MULMOD brick); (iii) GitHub open+merged PR titles and theorem names via targeted searches (modexp: 13 hits; MULMOD modexp: 0; square-and-multiply: 7; slug: 0). Closest prior work prices one route only or compares different routes: closed PR #1412/#1144 classify MODEXP pricing/dispatch alone, open PR #3410 proves MODEXP complexity/gas monotonicity, open PR #3444 compares iteration-count pseudocode readings, closed PR #691 prices modular squaring chains through MODEXP calls, closed PR #3233 compares EXP against repeated MUL (no modulus), and closed PR #816 gives an EVM square-and-multiply loop gas threshold without the precompile comparison. None states the cross-route frontier: that EIP-7883 repricing puts the Fusaka MODEXP price exactly at or above the MULMOD-only square-and-multiply lower bound at word size, with equality exactly on all-ones exponents from 33 bits, nor the Berlin b+p trichotomy at 25/26/27. The new step is this two-regime exact frontier with sharp equality and gap forms, proved from the pinned EthLib complexity/iterations/gasCost definitions and OPCODE_MULMOD with no self-owned wrapper definitions in the statement.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7883#specification",
+      "relationship": "EIP-7883 sets the Fusaka MODEXP complexity (flat 16 up to 32 bytes), doubled per-byte iterations and 500 minimum gas used in clauses (1)-(2)."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-2565#specification",
+      "relationship": "EIP-2565 sets the Berlin MODEXP complexity, division by 3 and 200 minimum gas used in clause (3)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Precompiles/Modexp/Gas.lean",
+      "relationship": "Defines complexity, iterations and gasCost used unchanged; it proves no comparison against the MULMOD route."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1412",
+      "relationship": "Closed: exact MODEXP pricing classification at every fork. Single-route pricing; no MULMOD square-and-multiply frontier, no equality/gap forms."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3410",
+      "relationship": "Open: MODEXP complexity and gas monotonicity in operand size. No cross-route comparison."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/691",
+      "relationship": "Closed: minimum Fusaka MODEXP gas and call count for modular squaring chains. Prices repeated precompile calls, not the EVM MULMOD route or its b+p frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3233",
+      "relationship": "Closed: EXP vs repeated-MUL gas frontier. No modulus and no precompile; the exponent enters by value, not by highest-bit/popcount."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/816",
+      "relationship": "Closed: EVM square-and-multiply loop with exponent-dependent gas threshold. One implementation route; no MODEXP price comparison or fork trichotomy."
+    }
+  ],
+  "research_direction": "IV-H EthLib EL: exact precompile-vs-opcode pricing frontiers, EIP-7883/EIP-2565 MODEXP against MULMOD square-and-multiply.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Screened occupied families (7702/auth, access-list, refund-cap, MCOPY, LOG, EIP-7825, EIP-8037, MODEXP pricing/dispatch, BLS MSM, difficulty, CL participation/churn/PTC) against the credited slug ledger, the bricks index and GitHub open+merged titles; found only single-route MODEXP pricing. Derived the flat-complexity and iteration forms from the pinned EthLib definitions, counted square-and-multiply MULMODs as b+p-1, and solved the Fusaka and Berlin comparisons for the sharp equality, gap and trichotomy bands."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/modexp-mulmod-square-multiply-frontier-exact.json",
+    "reproduce": "Run pnp check research/submissions/modexp-mulmod-square-multiply-frontier-exact.json on the pinned Policy v7 verifier, then pnp preflight PR_NUMBER --wait. Locally: lake env lean --trust=0 on the artifact source with imports EthLib.Execution.Evm.Precompiles.Modexp.Gas and EthLib.Execution.Evm.Gas.Prices exits 0; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94dB2628107d998df76B61DF3fB10b2a41B7ca35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote all Lean in the artifact: Fusaka/Berlin complexity, iteration and gasCost forms, the Fusaka never-wins frontier with equality and gap cases, and the Berlin b+p trichotomy. Work done by an AI coding agent operated by the account holder, over pinned EthLib definitions used unchanged."
+  },
+  "limitations": "Price arithmetic only, for operand lengths at most 32 bytes and a 32-byte exponent head: above 32 operand bytes the EVM route needs multi-word modular multiplication and is not modeled, and longer exponents change the iteration count. The MULMOD side counts MULMOD opcodes alone (8 gas each) and excludes loop, stack and memory overhead, so it is a lower bound on a real EVM implementation: the Fusaka conclusion is that the precompile price sits at or above that lower bound, not that a concrete EVM loop is cheaper in practice. The exponent enters through b = Nat.log2 e and its set-bit count p with 1 <= p <= b+1; no claim is made about call overhead, memory expansion for the precompile input, or the EIP-7823 length caps."
+}
