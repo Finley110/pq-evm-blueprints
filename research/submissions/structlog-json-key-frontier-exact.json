@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Opcode-logger entry JSON key frontier exact: required keys always present, optional keys present iff recorded, opcode and memSize never emitted (formal)",
+  "claim": "Over pinned ethereum/EthLib@e01e5968, Contribution.result gives the exact key frontier of structLogJson, the JSON rendering of one opcode-logger entry for the debug trace methods. (1) The five required keys pc, op, gas, gasCost, depth are always present with the recorded values. (2) error is present, as the step error text, iff an error is recorded, and otherwise absent with the missing-property error. (3) refund is present iff the refund counter is nonzero. (4) stack and storage are present iff recorded, including empty recordings. (5) memory and returnData are present iff recorded and nonempty; recorded-but-empty is omitted. (6) The recorded opcode byte and memory size are never emitted: both keys are always absent and changing either field leaves the JSON unchanged. These are exactly the include/omit rules of the opcode-tracer entry schema. No self-owned definitions occur in the statement; every symbol is a pinned EthLib declaration. Axioms: propext, Classical.choice, Quot.sound; dependencies [].",
+  "novelty": "Checked 2026-12-23 three ways: (i) local novelty index - structLogJson has zero hits; (ii) credited ledger - no structLogJson slug or function; (iii) GitHub PR search in MuncleUscles/pq-evm-blueprints - structLogJson 0 PRs, and EthLib itself has no open issue on it. Closest prior work, disclosed in prior_art, classifies the recorded StructLog fields and the memory word layout, not the JSON key presence frontier: no prior entry states which keys structLogJson emits or omits, the recorded-but-empty omission for memory/returnData versus the recorded-empty inclusion for stack/storage, or that opcode/memSize are recorded but never emitted.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/TraceView.lean",
+      "relationship": "Defines structLogJson, stepErrorText and memoryWords used unchanged at the pin."
+    },
+    {
+      "reference": "https://github.com/ethereum/execution-apis/blob/32fae20be73cdecc8881559682f533ec371e17d3/src/schemas/opcode-tracer.yaml",
+      "relationship": "Entry schema whose include/omit rules the frontier matches; cited by the pinned TraceView module."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3252",
+      "relationship": "Record-layer StructLog entry classification; does not classify the JSON rendering keys."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1510",
+      "relationship": "Memory word chunk layout; this entry claims only memory key presence, not the layout."
+    }
+  ],
+  "research_direction": "EthLib debug trace RPC: exact opcode-logger entry JSON key frontier (required/optional include-omit rules, unemitted recorded fields).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/TraceView.lean",
+        "title": "EthLib Execution.Rpc.TraceView: structLogJson",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Defines the pinned declarations used unchanged.",
+        "priority_evidence": "Pinned commit referenced in the URL."
+      },
+      {
+        "reference": "https://github.com/ethereum/execution-apis/blob/32fae20be73cdecc8881559682f533ec371e17d3/src/schemas/opcode-tracer.yaml",
+        "title": "execution-apis opcode-tracer entry schema",
+        "authors": [
+          "ethereum/execution-apis"
+        ],
+        "relationship": "Normative include/omit rules for entry fields.",
+        "priority_evidence": "Commit cited by the pinned EthLib module."
+      }
+    ],
+    "discovery_basis": "Three-way search 2026-12-23: local novelty index, credited ledger, GitHub PR search in pq-evm-blueprints and EthLib."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/structlog-json-key-frontier-exact.json",
+    "reproduce": "Run pnp check on the submission record with the pinned verifier. Locally: lake env lean --trust=0 (Lean 4.36.0) on the artifact source assembled after its imports exits 0 against the locally built EthLib TraceView chain, with the two Json.Object lookup lemmas reproduced verbatim from the pin; structLogJson and StructLog are unchanged between the local build and the pin. #print axioms Contribution.result = [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94dB2628107d998df76B61DF3fB10b2a41B7ca35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote all Lean in the artifact: pair-membership classification of the rendered object, key distinctness via a sublist bound, present/absent lookup frontier for every key, and the opcode/memSize fiber."
+  },
+  "limitations": "Rendering only: this does not classify how steps are recorded, the memory word chunk layout, stack/storage value encodings beyond presence, call-tracer JSON, or server routing to the debug trace methods."
+}
