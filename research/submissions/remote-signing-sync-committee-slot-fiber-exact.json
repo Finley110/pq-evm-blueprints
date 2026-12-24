@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Remote-signing sync-committee slot fiber exact: same epoch and block root give one domain and signing root, EIP-3076 policy records nothing (formal)",
+  "claim": "Over pinned ethereum/EthLib@e01e5968, Contribution.result gives the exact slot fiber of a remote-signing sync-committee message across requestDomain, requestSigningRoot and eip3076Policy. (1) Two SYNC_COMMITTEE_MESSAGE requests with the same fork info, the same beacon block root and slots in the same epoch have the same domain and the same signing root: the root depends on the fork info, the epoch and the beacon block root, and on neither the exact slot nor the client-supplied signing root. (2) The EIP-3076 policy passes both requests and leaves the interchange record exactly unchanged, so the signer neither distinguishes nor records the slot. (3) The fiber is inhabited at distinct slots: for every beacon block root there are two mainnet sync-committee messages with that root, different slots and the same epoch. Together: within one epoch a sync-committee signature is replayable across slots at the remote signer with no slashing-protection trace, unlike block and attestation duties whose slot or target is bound and recorded. No self-owned definitions occur in the statement; every symbol is a pinned EthLib declaration. Axioms: propext, Classical.choice, Quot.sound; dependencies [].",
+  "novelty": "Checked 2026-12-23 three ways: (i) local novelty index - requestSigningRoot, syncCommitteeMessage, SyncCommitteeMessageData and eip3076Policy slot-fiber terms have zero hits; (ii) credited ledger - no remote-signing sync-committee slug; (iii) GitHub PR search in MuncleUscles/pq-evm-blueprints - syncCommitteeMessage 1 unrelated closed pool-submit PR, SyncCommitteeMessageData 0, sync-committee remote-signing 0, requestSigningRoot 1 closed domain-fiber PR #2439. Closest prior work, disclosed in prior_art, classifies request domain types and the EIP-3076 pass classes, not the sync-committee slot fiber of the signing root combined with non-recording and a distinct-slot witness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/RemoteSigningApi/SigningRoot.lean",
+      "relationship": "Defines requestDomain and requestSigningRoot used unchanged at the pin; sync-committee branch signs the beacon block root alone."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/RemoteSigningApi/Endpoints.lean",
+      "relationship": "Defines eip3076Policy used unchanged at the pin; only block and attestation requests are checked and recorded."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-3076",
+      "relationship": "Normative slashing-protection conditions 1-5, which cover blocks and attestations only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2439",
+      "relationship": "Closed unmerged remote-signing domain-type fibers and exit-version frontier; does not state the sync-committee slot fiber of requestSigningRoot."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2585",
+      "relationship": "Closed unmerged EIP-3076 fifteen pass classes and verbatim replay; policy pass-through overlaps clause (2), but it does not state the signing-root slot fiber or distinct-slot witness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3838",
+      "relationship": "Merged cross-chain genesis-validators-root bypass of eip3076Policy; different defect, no sync-committee slot fiber."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5606",
+      "relationship": "Open unmerged remote-signing voluntary-exit root agreement on reachable states; different request kind, no sync-committee slot fiber or EIP-3076 non-recording."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5609",
+      "relationship": "Open unmerged remote-signing bid/envelope/proposer-preference fork-version premise; different request kinds, no sync-committee slot fiber or EIP-3076 non-recording."
+    }
+  ],
+  "research_direction": "EthLib remote signing API: exact sync-committee slot fiber of domain and signing root, combined with EIP-3076 non-recording.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/RemoteSigningApi/SigningRoot.lean",
+        "title": "EthLib Consensus.RemoteSigningApi.SigningRoot: requestDomain, requestSigningRoot",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Defines the pinned declarations used unchanged.",
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c referenced in the URL; declarations checked unchanged at the pin on 2026-12-23."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/RemoteSigningApi/Endpoints.lean",
+        "title": "EthLib Consensus.RemoteSigningApi.Endpoints: eip3076Policy",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Defines the pinned policy used unchanged.",
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c referenced in the URL; declarations checked unchanged at the pin on 2026-12-23."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-3076",
+        "title": "EIP-3076: Slashing Protection Interchange Format",
+        "authors": [
+          "Ethereum"
+        ],
+        "relationship": "Normative conditions the policy implements.",
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c referenced in the URL; declarations checked unchanged at the pin on 2026-12-23."
+      }
+    ],
+    "discovery_basis": "Three-way search 2026-12-23: local novelty index, credited ledger, GitHub PR search in pq-evm-blueprints."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/remote-signing-sync-committee-slot-fiber-exact.json",
+    "reproduce": "Run pnp check on the submission record with the pinned verifier. Locally: lake env lean --trust=0 (Lean 4.36.0) on the artifact source assembled after its imports exits 0 against the locally built EthLib RemoteSigningApi.Endpoints chain (323 jobs); requestDomain, requestSigningRoot, eip3076Policy and SyncCommitteeMessageData are unchanged between the local build and EthLib@e01e5968 (diff checked via GitHub contents). #print axioms Contribution.result = [propext, Classical.choice, Quot.sound]; constant scan for _private/splitter/match_ clean; pp.all statement about 3.9KB."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94dB2628107d998df76B61DF3fB10b2a41B7ca35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote all Lean in the artifact: domain and signing-root slot-fiber equalities, EIP-3076 non-recording for both requests, and the distinct-slot same-epoch witness."
+  },
+  "limitations": "Sync-committee messages only: this does not classify other request kinds, the BLS signature itself, HTTP endpoint routing, or whether the consensus layer accepts a replayed sync-committee signature at a later slot; the slot omission in the signing root follows the sync-committee signing rule, and the claim is the exact fiber plus non-recording at the remote signer, not a spec violation."
+}

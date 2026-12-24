@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Consensus.RemoteSigningApi.Endpoints"
+  ],
+  "source": "namespace Contribution\n\nopen EthLib.Consensus\nopen EthLib.Consensus.RemoteSigningApi\n\ntheorem result {preset : Preset} (config : Config) (s t : Signing)\n    (a b : SyncCommitteeMessageData) (record : Interchange)\n    (pubkey : EthLib.Cryptography.Bls.BLSPubkey)\n    (root : Root) (hfork : s.forkInfo = t.forkInfo)\n    (hroot : a.beaconBlockRoot = b.beaconBlockRoot)\n    (hepoch : computeEpochAtSlot preset a.slot = computeEpochAtSlot preset b.slot) :\n    (requestDomain config (.syncCommitteeMessage s a : SigningRequest preset) =\n      requestDomain config (.syncCommitteeMessage t b : SigningRequest preset) ∧\n    requestSigningRoot config (.syncCommitteeMessage s a : SigningRequest preset) =\n      requestSigningRoot config (.syncCommitteeMessage t b : SigningRequest preset) ∧\n    eip3076Policy record pubkey (.syncCommitteeMessage s a : SigningRequest preset) root =\n      .ok record ∧\n    eip3076Policy record pubkey (.syncCommitteeMessage t b : SigningRequest preset) root =\n      .ok record) ∧\n    ∀ root0 : Root, ∃ x y : SyncCommitteeMessageData,\n      x.slot ≠ y.slot ∧ x.beaconBlockRoot = root0 ∧ y.beaconBlockRoot = root0 ∧\n      computeEpochAtSlot Preset.mainnet x.slot =\n        computeEpochAtSlot Preset.mainnet y.slot := by\n  refine ⟨⟨?_, ?_, rfl, rfl⟩, fun root0 =>\n    ⟨⟨root0, 0⟩, ⟨root0, 1⟩, by simp, rfl, rfl,\n      by simp only [computeEpochAtSlot]; rfl⟩⟩\n  · simp only [requestDomain, SigningRequest.type, RequestType.domainType, hfork, hepoch]\n  · simp only [requestSigningRoot, requestDomain, SigningRequest.type,\n      RequestType.domainType, hfork, hroot, hepoch]\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
